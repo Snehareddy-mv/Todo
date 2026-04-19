@@ -1,6 +1,7 @@
 const Todo=require("../models/todoModel")
 const asyncHandler=require("../utils/asyncHandler");
 const AppError=require("../utils/AppError");
+const redisClient = require('../configs/redisClient');
 
 
 const createTodo=asyncHandler(async(req,res)=>{
@@ -19,12 +20,28 @@ const createTodo=asyncHandler(async(req,res)=>{
             priority,
             user:req.userId
         })
+        //clear cache after db success
+        await redisClient.del(`todos:${req.userId}`)
        return res.status(201).json({success:true,todo:newtodo})        
 
 })
 
 const getTodos=asyncHandler(async(req,res)=>{
+
+        const cacheKey=`todos:${req.userId}`;
+        //search in redis
+        const data=await redisClient.get(cacheKey);
+        if(data){
+            console.log("From Redis");
+            return res.status(200).json({
+                success:true,
+                todos:JSON.parse(data)
+            })
+        }
+        
         const todos=await Todo.find({user:req.userId});
+        //save in redis
+        await redisClient.setEx(cacheKey,60,JSON.stringify(todos))
         return res.status(200).json({success:true,todos})       
 })
 
@@ -53,6 +70,8 @@ const updateTodo=asyncHandler(async(req,res)=>{
     if(!todo){
         throw new AppError("Todo not found",404)
     }
+    //clear cache after db success
+    await redisClient.del(`todos:${req.userId}`)
     return res.status(200).json({message:"Updated Todo",todo})
     
    
@@ -66,6 +85,8 @@ const deleteTodo=asyncHandler(async(req,res)=>{
        
         throw new AppError("Todo not found",404)
     }
+    //clear cache after db success
+    await redisClient.del(`todos:${req.userId}`)
     return res.status(200).json({success:true,message:"Todo deleted"})
     
  
@@ -85,6 +106,8 @@ const uploadImage=asyncHandler(async(req,res)=>{
          if(!todoImage){
             throw new AppError("Todo not found",404)
         }
+        //clear cache
+        await redisClient.del(`todos:${req.userId}`)
         return res.status(200).json({success:true,message:"Image uploaded",todo:todoImage})   
 })
 

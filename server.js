@@ -6,6 +6,7 @@ const authRoutes=require("./routes/authRoutes");
 const todoRoutes=require("./routes/todoRoutes");
 const errorHandler=require("./middlewares/errorHandler");
 const { swaggerUi, swaggerSpec } = require('./configs/swagger');
+const redisClient = require('./configs/redisClient');
 
 dotenv.config();
 const app=express();
@@ -28,6 +29,7 @@ app.get('/test', (req, res) => {
 });
 app.use(errorHandler);
 
-app.listen(PORT,()=>{
+app.listen(PORT,async()=>{
     console.log(`Server running on port ${PORT}`)
 })
+
