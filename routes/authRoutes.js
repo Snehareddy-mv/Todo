@@ -4,6 +4,9 @@ const {registerUser,loginUser}=require("../controllers/authController");
 const {registerLimiter,loginLimiter}=require("../middlewares/rateLimiter");
 const {refreshAccessToken,logout}=require("../controllers/userController");
 const authMiddleware = require("../middlewares/authMiddleware");
+const validate = require("../middlewares/validate");
+const {registerSchema, loginSchema} = require("../validators/authValidator");
+const {refreshTokenSchema} = require("../validators/userValidator");
 
 /**
  * @swagger
@@ -55,7 +58,7 @@ const authMiddleware = require("../middlewares/authMiddleware");
  *       400:
  *         description: Validation error or user already exists
  */
-router.post("/register",registerLimiter,registerUser);
+router.post("/register",registerLimiter,validate(registerSchema),registerUser);
 
 /**
  * @swagger
@@ -109,7 +112,7 @@ router.post("/register",registerLimiter,registerUser);
  *       400:
  *         description: Invalid credentials
  */
-router.post("/login",loginLimiter,loginUser);
+router.post("/login",loginLimiter,validate(loginSchema),loginUser);
 
 /**
  * @swagger
@@ -148,7 +151,7 @@ router.post("/login",loginLimiter,loginUser);
  *       401:
  *         description: Invalid refresh token
  */
-router.post("/refresh-token",refreshAccessToken);
+router.post("/refresh-token",validate(refreshTokenSchema),refreshAccessToken);
 
 /**
  * @swagger

@@ -2,6 +2,8 @@ const express=require("express");
 const todoController=require("../controllers/todoController");
 const authMiddleware=require("../middlewares/authMiddleware")
 const {uploads} = require("../configs/Cloudinary");
+const validate = require("../middlewares/validate");
+const { createTodoSchema, updateTodoSchema, todoIdSchema } = require("../validators/todoValidator");
 
 const router=express.Router();
 
@@ -47,7 +49,7 @@ const router=express.Router();
  *       401:
  *         description: Unauthorized
  */
-router.post("/create",authMiddleware,todoController.createTodo);
+router.post("/create",authMiddleware,validate(createTodoSchema),todoController.createTodo);
 
 /**
  * @swagger
@@ -131,7 +133,7 @@ router.get("/get/:id",authMiddleware,todoController.getTodoById);
  *       401:
  *         description: Unauthorized
  */
-router.put("/update/:id",authMiddleware,todoController.updateTodo);
+router.put("/update/:id",authMiddleware,validate(updateTodoSchema),todoController.updateTodo);
 
 /**
  * @swagger
